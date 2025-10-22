@@ -1,6 +1,6 @@
 import dotenv from "dotenv";
 import { Client, GatewayIntentBits } from "discord.js";
-import { Configuration, OpenAIApi } from "openai";
+import OpenAI from "openai";
 
 dotenv.config();
 
@@ -12,11 +12,9 @@ const client = new Client({
   ],
 });
 
-const openai = new OpenAIApi(
-  new Configuration({
-    apiKey: process.env.OPENAI_API_KEY,
-  })
-);
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY,
+});
 
 client.on("messageCreate", async function (message) {
   try {
@@ -32,8 +30,8 @@ client.on("messageCreate", async function (message) {
       prompt =
         "a joke about 2 people in love. Prefix with message: This message had 69 characters heres a joke:";
     } else return;
-    const response = await openai.createChatCompletion({
-      model: "gpt-3.5-turbo",
+    const response = await openai.chat.completions.create({
+      model: "gpt-5",
       messages: [
         {
           role: "user",
@@ -42,7 +40,7 @@ client.on("messageCreate", async function (message) {
       ],
       max_tokens: 100,
     });
-    const gptResponse = response.data.choices[0].message.content;
+    const gptResponse = response.choices[0].message.content;
     return message.reply(gptResponse);
   } catch (err) {
     console.log(err.message);
